@@ -35,7 +35,7 @@ App Workload (Virtual Key)
 
 ## Step 1: Provider Authentication
 
-To run Terraform against Cloptima, generate a **Personal Access Token (PAT)** in the Cloptima Console with the `ai:admin` scope.
+To run Terraform against Cloptima, generate a **Personal Access Token (PAT)** in the Cloptima Console with the `ai:admin` scope (add `sandboxes:admin` to manage sandbox resources).
 
 Export the PAT in your shell:
 

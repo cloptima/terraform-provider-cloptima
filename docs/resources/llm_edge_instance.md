@@ -53,6 +53,5 @@ output "edge_instance_bootstrap_pat" {
 - `created_at` (String) Creation timestamp.
 - `edge_pat` (String, Sensitive) Edge PAT the edge gateway uses to authenticate with Cloptima. Available only in the state of the apply that created the instance; it is not recovered on import.
 - `id` (String) Edge instance ID.
-- `lease_expires_at` (String) Timestamp when the current lease expires.
 - `status` (String) Edge instance status: pending until the edge gateway registers, then active.
 - `updated_at` (String) Last update timestamp.

@@ -12,7 +12,7 @@ The **Cloptima Terraform Provider** enables platform engineering, security, and 
 ### 1. Requirements
 
 - [Terraform](https://www.terraform.io/downloads.html) >= 1.0
-- A Cloptima account with a Personal Access Token (PAT) carrying the `ai:admin` scope
+- A Cloptima account with a Personal Access Token (PAT) carrying the `ai:admin` scope for AI gateway resources and the `sandboxes:admin` scope for sandbox resources
 
 ### 2. Configure the Provider
 
