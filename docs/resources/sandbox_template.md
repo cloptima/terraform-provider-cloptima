@@ -13,6 +13,19 @@ A sandbox template: the image, size, placement, network policy, credentials, and
 ## Example Usage
 
 ```terraform
+resource "cloptima_llm_gateway_policy" "ci_agent" {
+  name               = "ci-agent"
+  mode               = "enforce"
+  monthly_budget_usd = 200
+}
+
+resource "cloptima_llm_gateway_policy_binding" "ci_agent" {
+  policy_id = cloptima_llm_gateway_policy.ci_agent.id
+  team_id   = "platform"
+  app_id    = "ci-agent"
+}
+
+# Its sandboxes run as platform / ci-agent, which the policy covers.
 resource "cloptima_sandbox_template" "python" {
   name              = "python-build"
   image             = "registry.example.com/build/python@sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
@@ -28,11 +41,8 @@ resource "cloptima_sandbox_template" "python" {
   env                  = { PIP_DISABLE_PIP_VERSION_CHECK = "1" }
   persist              = ["/workspace"]
 
-  attribution = {
-    team_id = "platform"
-    app_id  = "ci-agent"
-    labels  = { cost_center = "eng" }
-  }
+  gateway_policy_id = cloptima_llm_gateway_policy_binding.ci_agent.policy_id
+  attribution       = { labels = { cost_center = "eng" } }
 }
 ```
 
@@ -41,8 +51,8 @@ resource "cloptima_sandbox_template" "python" {
 
 ### Required
 
-- `attribution` (Attributes) The team and app the sandboxes' model calls and compute are attributed to. (see [below for nested schema](#nestedatt--attribution))
-- `image` (String) An OCI image reference pinned by digest (<reference>@sha256:<digest>).
+- `gateway_policy_id` (String) The cloptima_llm_gateway_policy its sandboxes run under, with or without the model gateway: their cost counts against its budgets. Their team, app, and environment are those its bindings cover, so take it from the binding's policy_id, which also makes Terraform create the binding first. After the binding moves to another team or app, a second apply moves the template. Naming a policy never adds to what it covers.
+- `image` (String) An OCI image reference pinned by digest (<reference>@sha256:<digest>), a catalog image (catalog:base), or a recipe (recipe:claude-code), whose current image each new or resumed sandbox runs.
 - `name` (String) Template name, 5 to 64 characters, unique in the organization.
 - `network_policy_id` (String) The cloptima_sandbox_network_policy its sandboxes start with.
 - `placement` (String) Where its sandboxes run: a region Cloptima's sandbox pools serve, such as `us`, or the ID of one of the organization's edge gateway instances.
@@ -50,6 +60,7 @@ resource "cloptima_sandbox_template" "python" {
 
 ### Optional
 
+- `attribution` (Attributes) The team, app, and environment the sandboxes' model calls and compute are attributed to. Set only what the policy leaves open: the app where it covers a whole team, or one of several it covers. (see [below for nested schema](#nestedatt--attribution))
 - `egress_credential_ids` (Set of String) The egress cloptima_sandbox_credential IDs its sandboxes may use.
 - `env` (Map of String) Plain environment values, visible to the sandbox's code. Never put a secret here; use a cloptima_sandbox_credential.
 - `gateway` (Boolean) Route the sandboxes' model calls through the organization's AI gateway. Defaults to true.
@@ -70,11 +81,9 @@ resource "cloptima_sandbox_template" "python" {
 <a id="nestedatt--attribution"></a>
 ### Nested Schema for `attribution`
 
-Required:
-
-- `app_id` (String) App ID.
-- `team_id` (String) Team ID.
-
 Optional:
 
+- `app_id` (String) App ID. The policy's when unset.
+- `environment` (String) Environment. The policy's when unset.
 - `labels` (Map of String) Labels written on every usage record and audit event of the sandboxes.
+- `team_id` (String) Team ID. The policy's when unset.
