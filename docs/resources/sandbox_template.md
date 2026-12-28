@@ -52,20 +52,21 @@ resource "cloptima_sandbox_template" "python" {
 ### Required
 
 - `gateway_policy_id` (String) The cloptima_llm_gateway_policy its sandboxes run under, with or without the model gateway: their cost counts against its budgets. Their team, app, and environment are those its bindings cover, so take it from the binding's policy_id, which also makes Terraform create the binding first. After the binding moves to another team or app, a second apply moves the template. Naming a policy never adds to what it covers.
-- `image` (String) An OCI image reference pinned by digest (<reference>@sha256:<digest>), a catalog image (catalog:base), or a recipe (recipe:claude-code), whose current image each new or resumed sandbox runs.
+- `image` (String) An OCI image reference pinned by digest (<reference>@sha256:<digest>), or a catalog image (catalog:claude-code): a built-in template's, whose current image, command, variables, saved folders, and hosts each new or resumed sandbox gets.
 - `name` (String) Template name, 5 to 64 characters, unique in the organization.
-- `network_policy_id` (String) The cloptima_sandbox_network_policy its sandboxes start with.
 - `placement` (String) Where its sandboxes run: a region Cloptima's sandbox pools serve, such as `us`, or the ID of one of the organization's edge gateway instances.
 - `size` (String) A sandbox size ID.
 
 ### Optional
 
 - `attribution` (Attributes) The team, app, and environment the sandboxes' model calls and compute are attributed to. Set only what the policy leaves open: the app where it covers a whole team, or one of several it covers. (see [below for nested schema](#nestedatt--attribution))
+- `command` (List of String) What the sandbox's terminal opens, as a program and its arguments, such as ["sh", "-c", "[ -d api ] || git clone https://github.com/acme/api; cd api && claude"]. It opens again after a resume. Unset, the catalog image's own command, or a shell.
 - `egress_credential_ids` (Set of String) The egress cloptima_sandbox_credential IDs its sandboxes may use.
 - `env` (Map of String) Plain environment values, visible to the sandbox's code. Never put a secret here; use a cloptima_sandbox_credential.
 - `gateway` (Boolean) Route the sandboxes' model calls through the organization's AI gateway. Defaults to true.
 - `identity_id` (String) The cloptima_sandbox_identity its sandboxes act as in your own clouds. They reach your clouds' token endpoints on their own, unless the baseline blocks one, so the network policy lists only the services they use. Anyone who can run commands in a sandbox can act as its identity.
 - `idle_timeout_seconds` (Number) Seconds without an exec, file call, or running process before a sandbox stops; 0 is none. Cloptima sets the default when unset.
+- `network_policy_id` (String) The cloptima_sandbox_network_policy its sandboxes start with, beside the hosts of its egress credentials. Without one they reach the package registries alone.
 - `persist` (List of String) Absolute paths saved when a sandbox stops and restored when it resumes.
 - `pull_credential_id` (String) The registry cloptima_sandbox_credential ID that pulls a private image.
 - `reroute_providers` (Boolean) With gateway on, send calls to the model provider APIs Cloptima knows through the AI gateway even when code names the provider's URL. A template with it on refuses an egress credential whose host is exactly one of those API hosts. Defaults to true.
