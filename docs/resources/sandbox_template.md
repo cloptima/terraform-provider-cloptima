@@ -65,7 +65,7 @@ resource "cloptima_sandbox_template" "python" {
 - `env` (Map of String) Plain environment values, visible to the sandbox's code. Never put a secret here; use a cloptima_sandbox_credential.
 - `gateway` (Boolean) Route the sandboxes' model calls through the organization's AI gateway. Defaults to true.
 - `identity_id` (String) The cloptima_sandbox_identity its sandboxes act as in your own clouds. They reach your clouds' token endpoints on their own, unless the baseline blocks one, so the network policy lists only the services they use. Anyone who can run commands in a sandbox can act as its identity.
-- `idle_timeout_seconds` (Number) Seconds without an exec, file call, or running process before a sandbox stops; 0 is none. Cloptima sets the default when unset.
+- `idle_timeout_seconds` (Number) Seconds without an exec, file call, or working process before a sandbox stops; 0 is none. An agent that reports it waits for you does not count as working, even if a job it started still runs, and neither does the image's own entrypoint. Cloptima sets the default when unset.
 - `network_policy_id` (String) The cloptima_sandbox_network_policy its sandboxes start with, beside the hosts of its egress credentials. Without one they reach the package registries alone.
 - `persist` (List of String) Absolute paths saved when a sandbox stops and restored when it resumes.
 - `pull_credential_id` (String) The registry cloptima_sandbox_credential ID that pulls a private image.
